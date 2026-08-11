@@ -822,7 +822,7 @@
           <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
             <div>
               <p class="text-[11px] uppercase tracking-wider text-bark-600 font-medium">Adjusted Planting Schedule</p>
-              <h3 class="display text-2xl font-semibold text-bark-900 mt-0.5">Popular crops for your zone</h3>
+              <h3 class="display text-2xl font-semibold text-bark-900 mt-0.5">Vegetable crops for your zone</h3>
             </div>
             <p class="text-xs text-bark-600 max-w-md">
               Dates shift from the historical baseline <span class="font-medium">Apr 25</span> (last spring frost) — <span class="font-medium">Oct 15</span> (first autumn frost) using your yard modifiers.
@@ -841,6 +841,34 @@
                 </tr>
               </thead>
               <tbody id="plantTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Beyond the crops: flowers, herbs, bulbs, trees & shrubs -->
+        <article class="bg-white border border-bark-100 rounded-2xl shadow-soil p-6 overflow-hidden">
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-bark-600 font-medium">Extended Planting Schedule</p>
+              <h3 class="display text-2xl font-semibold text-bark-900 mt-0.5">Beyond the crops — flowers, herbs, trees &amp; shrubs</h3>
+            </div>
+            <p class="text-xs text-bark-600 max-w-md">
+              The same frost anchors and yard modifiers as the vegetable table — for the rest of your garden.
+            </p>
+          </div>
+          <div class="overflow-x-auto scroll-quiet -mx-6 px-6">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="text-left text-bark-600 border-b border-bark-200">
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Plant</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Type</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Standard Local Date</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Your Adjusted Date</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Shift</th>
+                  <th class="py-2 font-medium uppercase tracking-wider text-[11px]">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="otherPlantTable"></tbody>
             </table>
           </div>
         </article>
@@ -1039,6 +1067,36 @@
       { id:'kale-s',  name:'Kale (spring)', emoji:'🥬', kind:'cool-spring', offset: -21, note:'Hardy, sweetened by frost.' },
       { id:'kale-f',  name:'Kale (fall)',   emoji:'🥬', kind:'cool-fall',   offset: -56, note:'Plant for autumn harvest.' },
       { id:'garlic',  name:'Garlic',    emoji:'🧄', kind:'cool-fall',   offset: -14, note:'Fall-planted, mulch heavily.' },
+    ];
+
+    /* Non-crop plants — flowers, herbs, bulbs, trees & shrubs. Same
+       date engine as CROPS: `kind` picks the frost anchor + shift rule,
+       `type` is the display label. */
+    const GARDEN_PLANTS = [
+      // Flowers & ornamentals
+      { id:'marigold',   name:'Marigolds',    emoji:'🌼', kind:'warm',        type:'🌼 Flower',       offset: 5,  note:'Tender annual; deters nematodes.' },
+      { id:'zinnia',     name:'Zinnias',      emoji:'🌸', kind:'warm',        type:'🌼 Flower',       offset: 7,  note:'Heat-loving annual, pollinator magnet.' },
+      { id:'dahlia',     name:'Dahlias',      emoji:'🌺', kind:'warm',        type:'🌼 Flower',       offset: 14, note:'Tender tuber — wait for soil to warm.' },
+      { id:'pansy',      name:'Pansies',      emoji:'💜', kind:'cool-spring', type:'🌼 Flower',       offset: -14, note:'Frost-tolerant annual for early color.' },
+      { id:'snapdragon', name:'Snapdragons',  emoji:'🌷', kind:'cool-spring', type:'🌼 Flower',       offset: -14, note:'Hardy annual, shrugs off light frost.' },
+      { id:'lavender',   name:'Lavender',     emoji:'🪻', kind:'cool-spring', type:'🌿 Herb',         offset: -7,  note:'Drought-tolerant perennial; sharp drainage.' },
+      // Herbs
+      { id:'basil',      name:'Basil',        emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 7,  note:'Tender annual, frost-sensitive.' },
+      { id:'rosemary',   name:'Rosemary',     emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 14, note:'Tender perennial; overwinter indoors in cold zones.' },
+      { id:'thyme',      name:'Thyme',        emoji:'🌾', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial ground cover.' },
+      { id:'sage',       name:'Sage',         emoji:'🍃', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial, aromatic.' },
+      { id:'oregano',    name:'Oregano',      emoji:'🌱', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial, spreads freely.' },
+      { id:'mint',       name:'Mint',         emoji:'🌿', kind:'cool-spring', type:'🌿 Herb',         offset: -21, note:'Aggressive — plant in a sunken pot.' },
+      // Bulbs (fall-planted)
+      { id:'tulip',      name:'Tulips',       emoji:'🌷', kind:'cool-fall',   type:'🌸 Bulb',         offset: -42, note:'Plant bulbs in fall for spring bloom.' },
+      { id:'daffodil',   name:'Daffodils',    emoji:'🌼', kind:'cool-fall',   type:'🌸 Bulb',         offset: -42, note:'Deer-resistant spring bulb.' },
+      { id:'crocus',     name:'Crocus',       emoji:'🌷', kind:'cool-fall',   type:'🌸 Bulb',         offset: -56, note:'Earliest spring bloom; naturalizes.' },
+      // Trees & shrubs
+      { id:'apple',      name:'Apple tree',   emoji:'🍎', kind:'cool-spring', type:'🌳 Tree / shrub', offset: -7,  note:'Plant while dormant, before budbreak.' },
+      { id:'blueberry',  name:'Blueberries',  emoji:'🫐', kind:'cool-spring', type:'🌳 Tree / shrub', offset: -14, note:'Acid soil (pH 4.5–5.5); plant two varieties.' },
+      { id:'rose',       name:'Roses',        emoji:'🌹', kind:'cool-spring', type:'🌳 Tree / shrub', offset: -7,  note:'Plant once hard frosts are done.' },
+      { id:'hydrangea',  name:'Hydrangeas',   emoji:'🌸', kind:'cool-spring', type:'🌳 Tree / shrub', offset: -7,  note:'Morning sun, afternoon shade.' },
+      { id:'maple',      name:'Maple tree',   emoji:'🍁', kind:'cool-fall',   type:'🌳 Tree / shrub', offset: -21, note:'Fall planting lets roots establish first.' },
     ];
 
     // Weather code (WMO) → emoji
@@ -1250,6 +1308,7 @@
       alertList: $('alertList'),
       alertCount: $('alertCount'),
       plantTable: $('plantTable'),
+      otherPlantTable: $('otherPlantTable'),
       wildlifeHeadline: $('wildlifeHeadline'),
       wildlifeSummary: $('wildlifeSummary'),
       wildlifeCount: $('wildlifeCount'),
@@ -1671,17 +1730,18 @@
       els.alertCount.textContent = `${mod.alerts.length} alert${mod.alerts.length===1?'':'s'}`;
       els.alertCount.className = `text-[11px] px-2.5 py-1 rounded-full font-medium ${mod.alerts.length ? 'bg-clay-100 text-clay-700' : 'bg-bark-100 text-bark-800'}`;
 
-      // --- Planting table ---
-      els.plantTable.innerHTML = CROPS.map(c => {
+      // --- Planting tables (vegetable crops + non-crop garden plants) ---
+      const rowFor = (c) => {
         const baseline = baselineDateFor(c);
         const adjusted = adjustDateFor(c, mod, baseline);
         const deltaDays = Math.round((adjusted - baseline) / (1000*60*60*24));
         const shiftLabel = deltaDays === 0
           ? `<span class="text-bark-600">no shift</span>`
           : `<span class="${deltaDays>0 ? 'text-clay-700' : 'text-moss-700'} font-medium">${signed(deltaDays)} day${Math.abs(deltaDays)>1?'s':''}</span>`;
-        const kindLabel = c.kind === 'warm' ? '🔥 Warm-season'
-                       : c.kind === 'cool-spring' ? '❄️ Cool-spring'
-                       : c.kind === 'cool-fall' ? '🍂 Fall-planted' : c.kind;
+        const kindLabel = c.type
+          || (c.kind === 'warm' ? '🔥 Warm-season'
+             : c.kind === 'cool-spring' ? '❄️ Cool-spring'
+             : c.kind === 'cool-fall' ? '🍂 Fall-planted' : c.kind);
         return `
           <tr class="border-b border-bark-100/70 hover:bg-bark-50/40 transition">
             <td class="py-3 pr-4">
@@ -1695,7 +1755,9 @@
             <td class="py-3 text-xs text-bark-600 max-w-[260px]">${esc(c.note)}</td>
           </tr>
         `;
-      }).join('');
+      };
+      els.plantTable.innerHTML = CROPS.map(rowFor).join('');
+      els.otherPlantTable.innerHTML = GARDEN_PLANTS.map(rowFor).join('');
     }
 
     // Expose render to other scripts (sync.js calls it on SIGNED_IN hydration).
