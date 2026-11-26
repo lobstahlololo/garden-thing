@@ -31,15 +31,18 @@
 
     function renderResult(plantName, text) {
       if (!result || !body || !label) return;
-      label.textContent = '\uD83C\uDF31 ' + esc(plantName);
+      label.textContent = '\uD83C\uDF31 ' + plantName;
       var lines = text.split('\n'), html = '';
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
         if (!line) { html += '<div class="h-1.5"></div>'; continue; }
         // Bold lines that start with an emoji + label
-        var isHeader = /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}][^:]*:/.test(line);
-        html += isHeader
-          ? '<p class="font-semibold text-bark-900">' + esc(line) + '</p>'
+        // Without the `u` flag these \u{...} escapes degrade to a literal class
+        // of "u{1F300...", so no section header ever matched and every line
+        // rendered as body copy. Match the label and keep the value separate.
+        var header = line.match(/^([\p{Extended_Pictographic}][^:]{0,60}):\s*(.*)$/u);
+        html += header
+          ? '<p><span class="font-semibold text-bark-900">' + esc(header[1] + ':') + '</span> <span class="text-bark-800">' + esc(header[2]) + '</span></p>'
           : '<p class="text-bark-800">' + esc(line) + '</p>';
       }
       body.innerHTML = html;
@@ -72,13 +75,13 @@
       }
 
       btn.disabled = true;
-      setStatus('\uD83D\uDD0D Asking Gemini about "' + esc(plantName) + '"\u2026', 'info');
+      setStatus('\uD83D\uDD0D Asking Gemini about "' + plantName + '"\u2026', 'info');
 
       try {
         var r = await window.microgrowGemini.lookupPlant(plantName);
         btn.disabled = false;
         if (!r.ok) { setStatus('\u274C ' + r.error, 'err'); return; }
-        setStatus('\u2713 Got growing info for ' + esc(plantName) + '.', 'ok');
+        setStatus('\u2713 Got growing info for ' + plantName + '.', 'ok');
         renderResult(plantName, r.text);
       } catch (e) {
         btn.disabled = false;

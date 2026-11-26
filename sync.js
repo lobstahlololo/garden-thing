@@ -24,6 +24,12 @@
   let _state = null;
   let _els = null;
 
+  // The app's inline script publishes its live state/els on `window` and runs
+  // while the document is parsed, i.e. before this deferred file executes.
+  // Pick them up here so hydration never depends on setStateRefs being called.
+  _state = window.state || null;
+  _els = window.els || null;
+
   const queue = {
     profile: null,    // { last_location_query, baseline_last_frost, baseline_first_frost }
     yard: null,       // { topography, infrastructure, soil }
@@ -99,6 +105,17 @@
               user_id: uid, ...op.data,
             });
             if (error) console.warn('[sync] crop insert failed:', error.message);
+            else if (_state && Array.isArray(_state.customCrops)) {
+              // Give the locally-added row its server id so Remove targets the
+              // right record and the row survives a reload.
+              const { data: saved } = await _supabase.from('custom_crops')
+                .select('id').eq('user_id', uid).eq('name', op.data.name)
+                .order('created_at', { ascending: false }).limit(1);
+              const row = saved && saved[0]
+                ? _state.customCrops.find((c) => c.name === op.data.name && String(c.id).startsWith('local-'))
+                : null;
+              if (row) row.id = saved[0].id;
+            }
           } else if (op.op === 'delete') {
             const { error } = await _supabase.from('custom_crops').delete()
               .eq('id', op.id)
@@ -147,7 +164,11 @@
     async handleSignedIn(session) {
       _session = session;
       this.session = session;
-      if (!_supabase || !_state) return;
+      if (!_supabase) return;
+      // Tolerate load order: fall back to the globals the app script publishes.
+      _state = _state || window.state;
+      _els = _els || window.els;
+      if (!_state) return;
 
       try {
         const data = await loadProfile(session);
@@ -166,7 +187,15 @@
         }
 
         // Display-only data: stash so the render layer can pick it up
-        patch.userCustomCrops  = data.crops;
+        patch.customCrops = data.crops.map((c) => ({
+          id: c.id,
+          name: c.name,
+          emoji: c.emoji || '🪴',
+          kind: c.kind || 'warm',
+          offset: Number(c.offset_days) || 0,
+          note: 'Your own crop.',
+          custom: true,
+        }));
         patch.userRecentQueries = data.queries.map((q) => ({
           rawQuery:  q.raw_query,
           label:     q.resolved_label,
@@ -175,7 +204,13 @@
           queriedAt: q.queried_at,
         }));
 
+        // Crops added before signing in stay visible and get pushed to the account.
+        const localCrops = (_state.customCrops || []).filter((c) => String(c.id).startsWith('local-'));
+        patch.customCrops = (patch.customCrops || []).concat(localCrops);
         Object.assign(_state, patch);
+        for (const c of localCrops) {
+          this.addCustomCrop({ name: c.name, emoji: c.emoji, kind: c.kind, offset_days: c.offset });
+        }
         if (typeof window.render === 'function') window.render();
       } catch (e) {
         console.warn('[sync] on SIGNED_IN failed:', e && e.message);
@@ -226,8 +261,12 @@
       flush('customCrops', 500);
     },
 
-    deleteCustomCrop(id) {
+    deleteCustomCrop(id, name) {
       if (!this.ready) return;
+      // Removed before its insert flushed: it never reached the server.
+      const pending = queue.customCrops.findIndex((op) => op.op === 'insert'
+        && name && op.data && op.data.name === name);
+      if (pending !== -1) { queue.customCrops.splice(pending, 1); return; }
       queue.customCrops.push({ op: 'delete', id });
       flush('customCrops', 500);
     },

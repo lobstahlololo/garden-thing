@@ -34,14 +34,14 @@
           },
           colors: {
             // Botanical Field Journal palette
-            bark: { 50:'#F4F1E6', 100:'#E8E2CE', 200:'#D9D0B6',
+            bark: { 50:'#F4F1E6', 100:'#E8E2CE', 200:'#D9D0B6', 500:'#8A7550',
                     400:'#A89370', 600:'#6B5530', 800:'#3D3320', 900:'#172B1E' },
             moss: { 50:'#EEF1E8', 100:'#DEE8D3', 200:'#C7D9B7',
                     400:'#9DB97D', 500:'#5B8245', 600:'#4A7039',
                     700:'#2D5739', 800:'#1F3D2B', 900:'#152918' },
             clay: { 400:'#E2945A', 500:'#C76B3F', 600:'#A8522B', 700:'#7A3A1B' },
             bad:  { 400:'#C44A3D', 500:'#A1271B', 600:'#7E1A12' },
-            frost:{ 300:'#7DA8C0', 500:'#3F6E89', 700:'#23485D' },
+            frost:{ 200:'#B9CFDD', 300:'#7DA8C0', 500:'#3F6E89', 600:'#345D75', 700:'#23485D' },
           },
           boxShadow: {
             leaf: '0 10px 30px -12px rgba(31,61,43,.32)',
@@ -456,6 +456,18 @@
     .tone-warm { background: #F2D8C5; color: #7A3A1B; }
     .tone-mild { background: #E2EAD9; color: #4A7039; }
 
+    /* AI result panel — one token pair instead of Tailwind shades that
+       were never defined (frost-50/200 produced no border and no fill). */
+    .ai-result {
+      border-color: rgba(63,110,137,.24);
+      background: linear-gradient(135deg, rgba(125,168,192,.16), rgba(244,241,230,.34));
+    }
+    [data-theme="dark"] .ai-result {
+      border-color: rgba(125,168,192,.22);
+      background: linear-gradient(135deg, rgba(63,110,137,.20), rgba(23,43,30,.38));
+    }
+    [data-theme="dark"] .text-bark-500 { color: #93A084 !important; }
+
     /* Raw @keyframes — referenced by the .enter-cascade / .enter-up /
        .slide-in-left / .push-in / .leaf-bg rules above. Tailwind's JIT
        emits these only when an `animate-foo` class is used; we use the
@@ -570,7 +582,7 @@
         <!-- Signed-in: show email + sign out -->
         <div id="authSignedInPanel" class="hidden">
           <p class="text-sm text-bark-800">Signed in as <span id="authEmail" class="font-semibold mono"></span></p>
-          <p class="text-[11px] text-moss-700 mt-1">✓ Your yard, last location, and query history are syncing.</p>
+          <p class="text-[11px] text-moss-700 mt-1">✓ Your yard, last location, query history, and custom crops are syncing.</p>
           <button id="authSignOutBtn" type="button" class="mt-3 w-full inline-flex items-center justify-center gap-2 bg-bark-100 hover:bg-bark-200 text-bark-900 text-sm font-medium px-3 py-2 rounded-xl transition">Sign out</button>
         </div>
 
@@ -582,8 +594,8 @@
         <details class="text-sm text-bark-700">
           <summary class="cursor-pointer display text-base font-semibold text-bark-900">🛡️ Privacy &amp; data — what we collect</summary>
           <div class="mt-3 leading-relaxed">
-            <p><strong>Signed-out (default):</strong> nothing is stored or remembered. No accounts, no cookies, no localStorage, no analytics, no fingerprinting. The page refreshes and you start fresh.</p>
-            <p class="mt-2"><strong>Signed-in:</strong> a single encrypted auth token is saved to your browser's localStorage so you stay signed in across reloads. This is the <span class="mono">JWT</span> token Supabase issues at sign-in — it is not your password. Your saved yard profile, last queried location, and recent query history are stored server-side in <a class="underline hover:text-moss-700" href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> under row-level security scoped to your user id. Nothing is shared with anyone else.</p>
+            <p><strong>Signed-out (default):</strong> nothing about you is stored. No accounts, no cookies, no analytics, no fingerprinting, no server-side records. The one exception is your light/dark theme choice, saved in <span class="mono">localStorage</span> on this device so the page doesn't flash the wrong theme on reload.</p>
+            <p class="mt-2"><strong>Signed-in:</strong> a single encrypted auth token is saved to your browser's localStorage so you stay signed in across reloads. This is the <span class="mono">JWT</span> token Supabase issues at sign-in — it is not your password. Your saved yard profile, last queried location, recent query history, and custom crop list are stored server-side in <a class="underline hover:text-moss-700" href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> under row-level security scoped to your user id. Nothing is shared with anyone else.</p>
             <p class="mt-2">Each location query sends your typed string (or coordinates) to the third-party services below so they can return live data:</p>
             <ul class="mt-2 ml-4 list-disc space-y-1">
               <li><a class="underline hover:text-moss-700" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> — geocode, forecast, and air-quality. They see the city/ZIP you typed.</li>
@@ -635,6 +647,13 @@
           >
             <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path d="M10 2a1 1 0 011 1v3.07A6.002 6.002 0 0117 12h2a1 1 0 110 2h-2.06A6.002 6.002 0 0111 17.93V21a1 1 0 11-2 0v-3.07A6.002 6.002 0 013.06 14H1a1 1 0 110-2h2.06A6.002 6.002 0 019 6.07V3a1 1 0 011-1z"/></svg>
             Update Location
+          </button>
+          <button
+            id="copyLinkBtn"
+            type="button"
+            class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-bark-100 hover:bg-bark-200 text-bark-900 text-xs font-medium px-4 py-2 rounded-xl transition"
+          >
+            🔗 Copy this garden link
           </button>
           <p id="locationStatus" class="text-[11px] text-bark-600 mt-2 min-h-[1em]"></p>
         </section>
@@ -836,6 +855,7 @@
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Type</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Standard Local Date</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Your Adjusted Date</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Start indoors</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Shift</th>
                   <th class="py-2 font-medium uppercase tracking-wider text-[11px]">Notes</th>
                 </tr>
@@ -843,6 +863,40 @@
               <tbody id="plantTable"></tbody>
             </table>
           </div>
+        </article>
+
+        <!-- Your own crops — local rows; write-through to Supabase when signed in -->
+        <article id="customCropsCard" class="bg-white border border-bark-100 rounded-2xl shadow-soil p-6 overflow-hidden">
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-1">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-bark-600 font-medium">Your Planting List</p>
+              <h3 class="display text-2xl font-semibold text-bark-900 mt-0.5">Crops we don't list</h3>
+            </div>
+            <span id="customCropCount" aria-live="polite" class="text-[11px] px-2.5 py-1 rounded-full bg-bark-100 text-bark-800 font-medium">0 saved</span>
+          </div>
+          <p class="text-xs text-bark-600 max-w-prose">
+            Add anything you actually grow — it gets the same frost-anchor and micro-climate math as the built-in table.
+            Saved to your account when signed in; otherwise it lasts until you close the tab.
+          </p>
+          <form id="customCropForm" class="mt-4 grid grid-cols-1 sm:grid-cols-[1fr_9.5rem_6rem_auto] gap-2">
+            <label class="sr-only" for="cropNameInput">Crop name</label>
+            <input id="cropNameInput" type="text" required maxlength="60" placeholder="e.g. Tomatillo"
+              class="rounded-xl border-bark-200 bg-bark-50/40 px-3.5 py-2.5 text-sm text-bark-900 placeholder-bark-400 focus:border-moss-500 focus:ring-2 focus:ring-moss-200 outline-none" />
+            <label class="sr-only" for="cropKindInput">Season type</label>
+            <select id="cropKindInput"
+              class="select-leaf rounded-xl border-bark-200 bg-bark-50/40 px-3.5 py-2.5 text-sm text-bark-900 focus:border-moss-500 focus:ring-2 focus:ring-moss-200 outline-none appearance-none pr-9">
+              <option value="warm">🔥 Warm-season</option>
+              <option value="cool-spring">❄️ Cool-spring</option>
+              <option value="cool-fall">🍂 Fall-planted</option>
+            </select>
+            <label class="sr-only" for="cropOffsetInput">Days from frost anchor</label>
+            <input id="cropOffsetInput" type="number" min="-120" max="120" step="1" value="7" title="Days from the frost anchor"
+              class="rounded-xl border-bark-200 bg-bark-50/40 px-3.5 py-2.5 text-sm text-bark-900 focus:border-moss-500 focus:ring-2 focus:ring-moss-200 outline-none" />
+            <button type="submit"
+              class="inline-flex items-center justify-center gap-2 bg-moss-700 hover:bg-moss-800 active:bg-moss-900 text-bark-50 text-sm font-medium px-4 py-2.5 rounded-xl shadow-soil transition">Add</button>
+          </form>
+          <p class="text-[11px] text-bark-600 mt-1.5">Offset = days from that season's frost anchor (negative = before frost).</p>
+          <div id="customCropList" class="mt-4 space-y-2"></div>
         </article>
 
         <!-- Beyond the crops: flowers, herbs, bulbs, trees & shrubs -->
@@ -864,6 +918,7 @@
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Type</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Standard Local Date</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Your Adjusted Date</th>
+                  <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Start indoors</th>
                   <th class="py-2 pr-4 font-medium uppercase tracking-wider text-[11px]">Shift</th>
                   <th class="py-2 font-medium uppercase tracking-wider text-[11px]">Notes</th>
                 </tr>
@@ -908,17 +963,17 @@
 
             <div class="mt-3.5 flex flex-wrap items-center gap-2">
               <span class="text-[11px] uppercase tracking-wider text-bark-600 font-medium">Try:</span>
-              <button type="button" data-gemini-suggest="Okra" class="text-xs px-3 py-1.5 rounded-full bg-bark-50/10 border border-bark-50/20 text-bark-100/80 hover:bg-bark-50/20 hover:text-bark-50 active:scale-95 transition">Okra</button>
-              <button type="button" data-gemini-suggest="Dragonfruit" class="text-xs px-3 py-1.5 rounded-full bg-bark-50/10 border border-bark-50/20 text-bark-100/80 hover:bg-bark-50/20 hover:text-bark-50 active:scale-95 transition">Dragonfruit</button>
-              <button type="button" data-gemini-suggest="Asparagus" class="text-xs px-3 py-1.5 rounded-full bg-bark-50/10 border border-bark-50/20 text-bark-100/80 hover:bg-bark-50/20 hover:text-bark-50 active:scale-95 transition">Asparagus</button>
-              <button type="button" data-gemini-suggest="Rosemary" class="text-xs px-3 py-1.5 rounded-full bg-bark-50/10 border border-bark-50/20 text-bark-100/80 hover:bg-bark-50/20 hover:text-bark-50 active:scale-95 transition">Rosemary</button>
-              <button type="button" data-gemini-suggest="Sweet potato" class="text-xs px-3 py-1.5 rounded-full bg-bark-50/10 border border-bark-50/20 text-bark-100/80 hover:bg-bark-50/20 hover:text-bark-50 active:scale-95 transition">Sweet potato</button>
+              <button type="button" data-gemini-suggest="Okra" class="text-xs px-3 py-1.5 rounded-full bg-bark-100/70 border border-bark-200 text-bark-700 hover:bg-bark-200 hover:text-bark-900 active:scale-95 transition">Okra</button>
+              <button type="button" data-gemini-suggest="Dragonfruit" class="text-xs px-3 py-1.5 rounded-full bg-bark-100/70 border border-bark-200 text-bark-700 hover:bg-bark-200 hover:text-bark-900 active:scale-95 transition">Dragonfruit</button>
+              <button type="button" data-gemini-suggest="Asparagus" class="text-xs px-3 py-1.5 rounded-full bg-bark-100/70 border border-bark-200 text-bark-700 hover:bg-bark-200 hover:text-bark-900 active:scale-95 transition">Asparagus</button>
+              <button type="button" data-gemini-suggest="Rosemary" class="text-xs px-3 py-1.5 rounded-full bg-bark-100/70 border border-bark-200 text-bark-700 hover:bg-bark-200 hover:text-bark-900 active:scale-95 transition">Rosemary</button>
+              <button type="button" data-gemini-suggest="Sweet potato" class="text-xs px-3 py-1.5 rounded-full bg-bark-100/70 border border-bark-200 text-bark-700 hover:bg-bark-200 hover:text-bark-900 active:scale-95 transition">Sweet potato</button>
             </div>
 
             <p id="geminiStatus" class="text-[11px] text-bark-600 mt-2 min-h-[1em]"></p>
 
             <!-- Result card (hidden until a lookup returns) -->
-            <div id="geminiResult" class="hidden mt-4 rounded-xl border border-frost-200 bg-gradient-to-br from-frost-50/60 to-bark-50/40 p-5">
+            <div id="geminiResult" class="hidden ai-result mt-4 rounded-xl border p-5">
               <div class="flex items-center justify-between mb-3">
                 <p class="text-xs uppercase tracking-wider text-frost-700 font-semibold">
                   <span id="geminiResultLabel">Plant Info</span>
@@ -957,7 +1012,7 @@
           const on = t.dataset.tab === name;
           t.classList.toggle('nav-active', on);
           if (on) t.setAttribute('aria-selected', 'true');
-          else t.removeAttribute('aria-selected');
+          else t.setAttribute('aria-selected', 'false');
         });
         panels.forEach((p) => {
           const on = p.dataset.panel === name;
@@ -977,10 +1032,28 @@
 
       // a11y: tablist / tab / tabpanel roles
       document.querySelectorAll('.nav-tabs').forEach((n) => n.setAttribute('role', 'tablist'));
-      tabs.forEach((t) => t.setAttribute('role', 'tab'));
-      panels.forEach((p) => p.setAttribute('role', 'tabpanel'));
+      tabs.forEach((t) => {
+        t.setAttribute('role', 'tab');
+        t.setAttribute('aria-controls', 'panel-' + t.dataset.tab);
+        t.setAttribute('aria-selected', String(t.classList.contains('nav-active')));
+      });
+      panels.forEach((p) => { p.id = p.id || 'panel-' + p.dataset.panel; p.setAttribute('role', 'tabpanel'); });
 
       tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab, true)));
+
+      // Roving arrow-key navigation across the tab strip (WAI-ARIA tabs pattern).
+      document.querySelectorAll('.nav-tabs').forEach((nav) => {
+        nav.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = tabs.indexOf(document.activeElement);
+          if (i < 0) return;
+          e.preventDefault();
+          const step = e.key === 'ArrowRight' ? 1 : -1;
+          const next = tabs[(i + step + tabs.length) % tabs.length];
+          next.focus();
+          showTab(next.dataset.tab, true);
+        });
+      });
       window.addEventListener('hashchange', () => {
         const name = (location.hash || '').replace(/^#/, '');
         showTab(valid(name) ? name : 'overview', false);
@@ -1047,26 +1120,33 @@
     })();
 
     /* ---------- Config / baselines ---------- */
+    /* Forward-looking garden year. Once this year's first autumn frost
+       (Oct 15) has passed the anchors roll to next season, so the planting
+       tables describe the garden being planned rather than a past one. */
+    const SEASON_YEAR = new Date() > new Date(new Date().getFullYear(), 9, 15)
+      ? new Date().getFullYear() + 1
+      : new Date().getFullYear();
+
     const BASELINE = {
       // seed values; in a real app these would be USDA hardiness-zone aware
-      lastSpringFrost:  new Date(2025, 3, 25), // Apr 25
-      firstAutumnFrost: new Date(2025, 9, 15), // Oct 15
+      lastSpringFrost:  new Date(SEASON_YEAR, 3, 25), // Apr 25
+      firstAutumnFrost: new Date(SEASON_YEAR, 9, 15), // Oct 15
     };
 
     const CROPS = [
-      { id:'tomato',  name:'Tomatoes',  emoji:'🍅', kind:'warm',   offset: 7,  note:'Warm season, transplant after frost.' },
-      { id:'pepper',  name:'Peppers',   emoji:'🌶️', kind:'warm',  offset: 10, note:'Warm season, slow to start.' },
-      { id:'bean',    name:'Beans',     emoji:'🫘', kind:'warm',   offset: 5,  note:'Direct-sow after frost.' },
-      { id:'cucumber',name:'Cucumbers', emoji:'🥒', kind:'warm',   offset: 7,  note:'Warm season, loves heat.' },
-      { id:'squash',  name:'Squash',    emoji:'🎃', kind:'warm',   offset: 7,  note:'Warm season, plentiful harvest.' },
-      { id:'lettuce', name:'Lettuce',   emoji:'🥬', kind:'cool-spring', offset: -14, note:'Cool, frost-tolerant.' },
-      { id:'carrot',  name:'Carrots',   emoji:'🥕', kind:'cool-spring', offset: -10, note:'Cool, root crop.' },
-      { id:'spinach', name:'Spinach',   emoji:'🌱', kind:'cool-spring', offset: -28, note:'Cool, very cold-hardy.' },
-      { id:'peas',    name:'Peas',      emoji:'🫛', kind:'cool-spring', offset: -28, note:'Cool, plant early.' },
-      { id:'radish',  name:'Radishes',  emoji:'🌶️', kind:'cool-spring', offset: -28, note:'Cool, ready in ~25 days.' },
-      { id:'kale-s',  name:'Kale (spring)', emoji:'🥬', kind:'cool-spring', offset: -21, note:'Hardy, sweetened by frost.' },
-      { id:'kale-f',  name:'Kale (fall)',   emoji:'🥬', kind:'cool-fall',   offset: -56, note:'Plant for autumn harvest.' },
-      { id:'garlic',  name:'Garlic',    emoji:'🧄', kind:'cool-fall',   offset: -14, note:'Fall-planted, mulch heavily.' },
+      { id:'tomato',  name:'Tomatoes',  emoji:'🍅', kind:'warm',   offset: 7,  indoor: 6, note:'Warm season, transplant after frost.' },
+      { id:'pepper',  name:'Peppers',   emoji:'🌶️', kind:'warm',  offset: 10, indoor: 8, note:'Warm season, slow to start.' },
+      { id:'bean',    name:'Beans',     emoji:'🫘', kind:'warm',   offset: 5,  indoor: 0, note:'Direct-sow after frost.' },
+      { id:'cucumber',name:'Cucumbers', emoji:'🥒', kind:'warm',   offset: 7,  indoor: 4, note:'Warm season, loves heat.' },
+      { id:'squash',  name:'Squash',    emoji:'🎃', kind:'warm',   offset: 7,  indoor: 4, note:'Warm season, plentiful harvest.' },
+      { id:'lettuce', name:'Lettuce',   emoji:'🥬', kind:'cool-spring', offset: -14, indoor: 0, note:'Cool, frost-tolerant.' },
+      { id:'carrot',  name:'Carrots',   emoji:'🥕', kind:'cool-spring', offset: -10, indoor: 0, note:'Cool, root crop.' },
+      { id:'spinach', name:'Spinach',   emoji:'🌱', kind:'cool-spring', offset: -28, indoor: 0, note:'Cool, very cold-hardy.' },
+      { id:'peas',    name:'Peas',      emoji:'🫛', kind:'cool-spring', offset: -28, indoor: 0, note:'Cool, plant early.' },
+      { id:'radish',  name:'Radishes',  emoji:'🌶️', kind:'cool-spring', offset: -28, indoor: 0, note:'Cool, ready in ~25 days.' },
+      { id:'kale-s',  name:'Kale (spring)', emoji:'🥬', kind:'cool-spring', offset: -21, indoor: 0, note:'Hardy, sweetened by frost.' },
+      { id:'kale-f',  name:'Kale (fall)',   emoji:'🥬', kind:'cool-fall',   offset: -56, indoor: 0, note:'Plant for autumn harvest.' },
+      { id:'garlic',  name:'Garlic',    emoji:'🧄', kind:'cool-fall',   offset: -14, indoor: 0, note:'Fall-planted, mulch heavily.' },
     ];
 
     /* Non-crop plants — flowers, herbs, bulbs, trees & shrubs. Same
@@ -1074,19 +1154,19 @@
        `type` is the display label. */
     const GARDEN_PLANTS = [
       // Flowers & ornamentals
-      { id:'marigold',   name:'Marigolds',    emoji:'🌼', kind:'warm',        type:'🌼 Flower',       offset: 5,  note:'Tender annual; deters nematodes.' },
-      { id:'zinnia',     name:'Zinnias',      emoji:'🌸', kind:'warm',        type:'🌼 Flower',       offset: 7,  note:'Heat-loving annual, pollinator magnet.' },
-      { id:'dahlia',     name:'Dahlias',      emoji:'🌺', kind:'warm',        type:'🌼 Flower',       offset: 14, note:'Tender tuber — wait for soil to warm.' },
-      { id:'pansy',      name:'Pansies',      emoji:'💜', kind:'cool-spring', type:'🌼 Flower',       offset: -14, note:'Frost-tolerant annual for early color.' },
-      { id:'snapdragon', name:'Snapdragons',  emoji:'🌷', kind:'cool-spring', type:'🌼 Flower',       offset: -14, note:'Hardy annual, shrugs off light frost.' },
-      { id:'lavender',   name:'Lavender',     emoji:'🪻', kind:'cool-spring', type:'🌿 Herb',         offset: -7,  note:'Drought-tolerant perennial; sharp drainage.' },
+      { id:'marigold',   name:'Marigolds',    emoji:'🌼', kind:'warm',        type:'🌼 Flower',       offset: 5,  indoor: 0, note:'Tender annual; deters nematodes.' },
+      { id:'zinnia',     name:'Zinnias',      emoji:'🌸', kind:'warm',        type:'🌼 Flower',       offset: 7,  indoor: 0, note:'Heat-loving annual, pollinator magnet.' },
+      { id:'dahlia',     name:'Dahlias',      emoji:'🌺', kind:'warm',        type:'🌼 Flower',       offset: 14, indoor: 6, note:'Tender tuber — wait for soil to warm.' },
+      { id:'pansy',      name:'Pansies',      emoji:'💜', kind:'cool-spring', type:'🌼 Flower',       offset: -14, indoor: 8, note:'Frost-tolerant annual for early color.' },
+      { id:'snapdragon', name:'Snapdragons',  emoji:'🌷', kind:'cool-spring', type:'🌼 Flower',       offset: -14, indoor: 8, note:'Hardy annual, shrugs off light frost.' },
+      { id:'lavender',   name:'Lavender',     emoji:'🪻', kind:'cool-spring', type:'🌿 Herb',         offset: -7,  indoor: 8, note:'Drought-tolerant perennial; sharp drainage.' },
       // Herbs
-      { id:'basil',      name:'Basil',        emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 7,  note:'Tender annual, frost-sensitive.' },
-      { id:'rosemary',   name:'Rosemary',     emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 14, note:'Tender perennial; overwinter indoors in cold zones.' },
-      { id:'thyme',      name:'Thyme',        emoji:'🌾', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial ground cover.' },
-      { id:'sage',       name:'Sage',         emoji:'🍃', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial, aromatic.' },
-      { id:'oregano',    name:'Oregano',      emoji:'🌱', kind:'cool-spring', type:'🌿 Herb',         offset: -14, note:'Hardy perennial, spreads freely.' },
-      { id:'mint',       name:'Mint',         emoji:'🌿', kind:'cool-spring', type:'🌿 Herb',         offset: -21, note:'Aggressive — plant in a sunken pot.' },
+      { id:'basil',      name:'Basil',        emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 7,  indoor: 6, note:'Tender annual, frost-sensitive.' },
+      { id:'rosemary',   name:'Rosemary',     emoji:'🌿', kind:'warm',        type:'🌿 Herb',         offset: 14, indoor: 8, note:'Tender perennial; overwinter indoors in cold zones.' },
+      { id:'thyme',      name:'Thyme',        emoji:'🌾', kind:'cool-spring', type:'🌿 Herb',         offset: -14, indoor: 0, note:'Hardy perennial ground cover.' },
+      { id:'sage',       name:'Sage',         emoji:'🍃', kind:'cool-spring', type:'🌿 Herb',         offset: -14, indoor: 0, note:'Hardy perennial, aromatic.' },
+      { id:'oregano',    name:'Oregano',      emoji:'🌱', kind:'cool-spring', type:'🌿 Herb',         offset: -14, indoor: 0, note:'Hardy perennial, spreads freely.' },
+      { id:'mint',       name:'Mint',         emoji:'🌿', kind:'cool-spring', type:'🌿 Herb',         offset: -21, indoor: 0, note:'Aggressive — plant in a sunken pot.' },
       // Bulbs (fall-planted)
       { id:'tulip',      name:'Tulips',       emoji:'🌷', kind:'cool-fall',   type:'🌸 Bulb',         offset: -42, note:'Plant bulbs in fall for spring bloom.' },
       { id:'daffodil',   name:'Daffodils',    emoji:'🌼', kind:'cool-fall',   type:'🌸 Bulb',         offset: -42, note:'Deer-resistant spring bulb.' },
@@ -1274,6 +1354,7 @@
       topography: 'flat',
       infrastructure: 'open',
       soil: 'loam',
+      customCrops: [],   // user-added rows: { id, name, emoji, kind, offset, note, custom }
       geo: null,        // { name, country, latitude, longitude, admin1 }
       weather: null,    // current weather payload
       loading: false,
@@ -1308,6 +1389,13 @@
       alertList: $('alertList'),
       alertCount: $('alertCount'),
       plantTable: $('plantTable'),
+      copyLinkBtn: $('copyLinkBtn'),
+      customCropForm: $('customCropForm'),
+      customCropCount: $('customCropCount'),
+      customCropList: $('customCropList'),
+      cropNameInput: $('cropNameInput'),
+      cropKindInput: $('cropKindInput'),
+      cropOffsetInput: $('cropOffsetInput'),
       otherPlantTable: $('otherPlantTable'),
       wildlifeHeadline: $('wildlifeHeadline'),
       wildlifeSummary: $('wildlifeSummary'),
@@ -1325,6 +1413,15 @@
     window.state = state;
     window.els = els;
     window.NUSIANCE_SPECIES = NUSIANCE_SPECIES;
+
+    /* ?loc= links are shareable gardens — open straight into that location.
+       Runs before the initial refreshLocation() below, which reads locInput. */
+    (function () {
+      try {
+        const q = new URLSearchParams(location.search).get('loc');
+        if (q && els.locInput) els.locInput.value = q;
+      } catch (_) { /* no URLSearchParams / odd embedding — keep the default */ }
+    })();
 
     /* ---------- Helpers ---------- */
     const fmtDate = (d) => d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
@@ -1463,9 +1560,15 @@
       setStatus('🔎 Looking up coordinates…', 'info');
       els.updateLocBtn.disabled = true;
       els.calculateBtn.disabled = true;
+      // The dashboard, not the Garden Setup tab, is what the user is looking at
+      // on first load — show the fetch in flight there too.
+      els.wxCity.textContent = 'Fetching…';
+      els.wxCoords.textContent = 'Looking up “' + query + '”';
+      els.wxUpdated.textContent = '⏳ connecting';
       try {
         const geo = await geocode(query);
         state.geo = geo;
+        setLocParam(query);
         if (window.microgrowSync && window.microgrowSync.ready) {
           const labelFull = geo.name + (geo.admin1 ? ', ' + geo.admin1 : '') + (geo.country ? ' · ' + geo.country : '');
           window.microgrowSync.logQuery(query, labelFull, geo.latitude, geo.longitude);
@@ -1485,6 +1588,10 @@
       } catch (err) {
         console.error(err);
         setStatus('❌ ' + err.message, 'err');
+        els.wxCity.textContent = '—';
+        els.wxCoords.textContent = 'Lookup failed — open Garden Setup for details.';
+        els.wxUpdated.textContent = '—';
+        els.wxIcon.textContent = '🌱';
       } finally {
         state.loading = false;
         els.updateLocBtn.disabled = false;
@@ -1630,7 +1737,7 @@
         }
         if (typeof c.wind_speed_10m === 'number' && c.wind_speed_10m > 20) {
           mod.weatherFlags.push({ emoji:'🌬️', tone:'warn',
-            text:`Sustained winds ${Math.round(c.wind_speed_10m)} mph — protect pollenators & freshly-transplanted seedlings.` });
+            text:`Sustained winds ${Math.round(c.wind_speed_10m)} mph — protect pollinators & freshly-transplanted seedlings.` });
         }
       }
 
@@ -1712,8 +1819,8 @@
       const firstAdj = addDays(BASELINE.firstAutumnFrost, mod.autumnShift);
       els.lastFrostAdj.textContent  = fmtDate(lastAdj);
       els.firstFrostAdj.textContent = fmtDate(firstAdj);
-      els.lastFrostDelta.textContent  = mod.springShift ? `${signed(mod.springShift)} day${Math.abs(mod.springShift)>1?'s':''} vs. Apr 25` : 'No change · Apr 25';
-      els.firstFrostDelta.textContent = mod.autumnShift ? `${signed(mod.autumnShift)} day${Math.abs(mod.autumnShift)>1?'s':''} vs. Oct 15` : 'No change · Oct 15';
+      els.lastFrostDelta.textContent  = (mod.springShift ? `${signed(mod.springShift)} day${Math.abs(mod.springShift)>1?'s':''} vs. Apr 25` : 'On baseline · Apr 25') + ` · ${SEASON_YEAR}`;
+      els.firstFrostDelta.textContent = (mod.autumnShift ? `${signed(mod.autumnShift)} day${Math.abs(mod.autumnShift)>1?'s':''} vs. Oct 15` : 'On baseline · Oct 15') + ` · ${SEASON_YEAR}`;
 
       // --- Alerts feed ---
       els.alertList.innerHTML = mod.alerts.length
@@ -1746,18 +1853,20 @@
           <tr class="border-b border-bark-100/70 hover:bg-bark-50/40 transition">
             <td class="py-3 pr-4">
               <span class="text-xl mr-2">${esc(c.emoji)}</span>
-              <span class="font-medium text-bark-900">${esc(c.name)}</span>
+              <span class="font-medium text-bark-900">${esc(c.name)}</span>${c.custom ? '<span class="ml-2 align-middle text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-moss-100 text-moss-700 border border-moss-400/30">Yours</span>' : ''}
             </td>
             <td class="py-3 pr-4 text-xs text-bark-700">${esc(kindLabel)}</td>
             <td class="py-3 pr-4 text-bark-800">${esc(fmtDate(baseline))}</td>
             <td class="py-3 pr-4 font-medium ${adjustedStyles(adjusted, c)}">${esc(fmtDateLong(adjusted))}</td>
+            <td class="py-3 pr-4 text-xs text-bark-700">${indoorCell(c, adjusted)}</td>
             <td class="py-3 pr-4">${shiftLabel}</td>
             <td class="py-3 text-xs text-bark-600 max-w-[260px]">${esc(c.note)}</td>
           </tr>
         `;
       };
-      els.plantTable.innerHTML = CROPS.map(rowFor).join('');
+      els.plantTable.innerHTML = CROPS.concat(state.customCrops || []).map(rowFor).join('');
       els.otherPlantTable.innerHTML = GARDEN_PLANTS.map(rowFor).join('');
+      renderCustomCrops(mod);
     }
 
     // Expose render to other scripts (sync.js calls it on SIGNED_IN hydration).
@@ -1778,10 +1887,142 @@
     }
     function adjustedStyles(d, c) {
       const today = new Date();
-      const month = (new Date().getMonth() + 1) + '/' + new Date().getDate();
-      if (d < today) return 'text-clay-700';
-      if (d.getMonth() === 3 && d.getDate() <= 30 && c.kind === 'warm') return 'text-moss-700';
+      today.setHours(0, 0, 0, 0);
+      if (d < today) return 'text-bark-600'; // this season's window has closed
+      if (c.kind === 'warm' && d <= addDays(BASELINE.lastSpringFrost, 14)) return 'text-moss-700'; // prime planting window
       return 'text-bark-900';
+    }
+
+    /* ---------- Custom crops ---------- */
+    const CROP_EMOJI = { warm: '☀️', 'cool-spring': '❄️', 'cool-fall': '🍂' };
+    const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
+
+    function kindLabelFor(c) {
+      return c.type
+        || (c.kind === 'warm' ? '🔥 Warm-season'
+           : c.kind === 'cool-spring' ? '❄️ Cool-spring'
+           : c.kind === 'cool-fall' ? '🍂 Fall-planted' : c.kind);
+    }
+
+    /* Seed-start column. `indoor` = weeks before the set-out date;
+       0 = direct sow; undefined = not applicable (bulbs, dormant trees). */
+    function indoorCell(c, adjusted) {
+      if (c.indoor === 0) return '<span class="text-bark-500">direct sow</span>';
+      const weeks = Number(c.indoor);
+      if (!weeks) return '<span class="text-bark-500">—</span>';
+      return `<span class="text-bark-800">${esc(fmtDate(addDays(adjusted, -7 * weeks)))}</span>`
+        + `<span class="block text-[10px] text-bark-500">${weeks} wk${weeks > 1 ? 's' : ''} before</span>`;
+    }
+
+    function renderCustomCrops(mod) {
+      const rows = state.customCrops || [];
+      if (els.customCropCount) els.customCropCount.textContent = rows.length === 1 ? '1 saved' : `${rows.length} saved`;
+      if (!els.customCropList) return;
+      if (!rows.length) {
+        els.customCropList.innerHTML = '<p class="text-sm text-bark-600 italic p-3 rounded-xl bg-bark-50">Nothing yet — add your first crop above.</p>';
+        return;
+      }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      els.customCropList.innerHTML = rows.map((c) => {
+        const adjusted = adjustDateFor(c, mod, baselineDateFor(c));
+        const days = Math.round((adjusted - today) / 864e5);
+        const when = days === 0 ? 'today'
+          : days > 0 ? `in ${days} day${days === 1 ? '' : 's'}`
+          : `${Math.abs(days)} days ago`;
+        return `<div class="flex items-center gap-3 p-3 rounded-xl border border-bark-200 bg-bark-50/40">
+          <span class="text-xl leading-none">${esc(c.emoji)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-bark-900">${esc(c.name)}</p>
+            <p class="text-[11px] text-bark-600">${esc(kindLabelFor(c))} · ${esc(fmtDateLong(adjusted))} <span class="opacity-70">(${esc(when)})</span></p>
+          </div>
+          <button type="button" data-remove-crop="${esc(String(c.id))}"
+            class="shrink-0 text-xs px-2.5 py-1.5 rounded-lg bg-bark-100 hover:bg-red-100 hover:text-red-700 text-bark-700 transition">Remove</button>
+        </div>`;
+      }).join('');
+    }
+
+    function addCustomCrop(name, kind, offset) {
+      const clean = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+      if (!clean) return false;
+      const k = CROP_EMOJI[kind] ? kind : 'warm';
+      state.customCrops = state.customCrops || [];
+      const row = {
+        id: 'local-' + Date.now() + '-' + Math.floor(Math.random() * 1e3),
+        name: clean,
+        emoji: CROP_EMOJI[k],
+        kind: k,
+        offset: clampInt(offset, -120, 120),
+        note: 'Your own crop.',
+        custom: true,
+      };
+      state.customCrops.push(row);
+      if (window.microgrowSync && window.microgrowSync.ready) {
+        window.microgrowSync.addCustomCrop({
+          name: row.name, emoji: row.emoji, kind: row.kind, offset_days: row.offset,
+        });
+      }
+      render();
+      return true;
+    }
+
+    function removeCustomCrop(id) {
+      const rows = state.customCrops || [];
+      const i = rows.findIndex((c) => String(c.id) === String(id));
+      if (i < 0) return;
+      const [row] = rows.splice(i, 1);
+      if (window.microgrowSync && window.microgrowSync.ready) {
+        window.microgrowSync.deleteCustomCrop(row.id, row.name);
+      }
+      render();
+    }
+
+    /* ---------- Shareable garden links (?loc=) ---------- */
+    function setLocParam(query) {
+      try {
+        const u = new URL(location.href);
+        if (query) u.searchParams.set('loc', query); else u.searchParams.delete('loc');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (_) { /* file:// or blocked history — the copy button still works */ }
+    }
+
+    function seasonLink() {
+      const q = (els.locInput.value || '').trim() || (state.geo && state.geo.name) || '';
+      if (!q) return null;
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('loc', q);
+        u.hash = '';
+        return u.href;
+      } catch (_) {
+        return '?loc=' + encodeURIComponent(q);
+      }
+    }
+
+    async function copySeasonLink() {
+      const link = seasonLink();
+      if (!link) { setStatus('⚠️ Set a location first.', 'warn'); return; }
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(link);
+        copied = true;
+      } catch (_) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = link;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) { copied = false; }
+      }
+      setStatus(copied ? '✓ Link copied — send it to a neighbor.' : '⚠️ Clipboard blocked — copy the address bar instead.', copied ? 'ok' : 'warn');
+      if (els.copyLinkBtn) {
+        els.copyLinkBtn.textContent = copied ? '✓ Copied' : '🔗 Copy failed';
+        setTimeout(() => { els.copyLinkBtn.textContent = '🔗 Copy this garden link'; }, 1800);
+      }
     }
 
     // ----- Color helpers -----
@@ -1846,6 +2087,22 @@
           });
         }
       });
+    });
+    els.copyLinkBtn.addEventListener('click', copySeasonLink);
+    els.customCropForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!addCustomCrop(els.cropNameInput.value, els.cropKindInput.value, els.cropOffsetInput.value)) {
+        els.cropNameInput.focus();
+        return;
+      }
+      els.cropNameInput.value = '';
+      els.cropOffsetInput.value = '7';
+      els.cropNameInput.focus();
+    });
+    els.customCropList.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-remove-crop]') : null;
+      if (!btn) return;
+      removeCustomCrop(btn.getAttribute('data-remove-crop'));
     });
     els.locInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') refreshLocation(els.locInput.value);

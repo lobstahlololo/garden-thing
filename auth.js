@@ -54,7 +54,7 @@
     },
 
     async signUp({ email, password }) {
-      if (!this._client) throw new Error('Auth not initialized');
+      if (!this._client) return { ok: false, error: 'Auth is still starting up — try again in a second.' };
       const { data, error } = await this._client.auth.signUp({ email, password });
       if (error) {
         // Anti-enumeration: any "already registered" variant
@@ -72,7 +72,7 @@
     },
 
     async signIn({ email, password }) {
-      if (!this._client) throw new Error('Auth not initialized');
+      if (!this._client) return { ok: false, error: 'Auth is still starting up — try again in a second.' };
       const { data, error } = await this._client.auth.signInWithPassword({ email, password });
       if (error) {
         // Both "Invalid login" and "Email not confirmed" share a path;
@@ -84,14 +84,14 @@
     },
 
     async signOut() {
-      if (!this._client) throw new Error('Auth not initialized');
+      if (!this._client) return { ok: false, error: 'Auth is still starting up — try again in a second.' };
       const { error } = await this._client.auth.signOut();
       if (error) return { ok: false, error: error.message };
       return { ok: true };
     },
 
     async resetPassword({ email }) {
-      if (!this._client) throw new Error('Auth not initialized');
+      if (!this._client) return { ok: false, error: 'Auth is still starting up — try again in a second.' };
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await this._client.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) return { ok: false, error: error.message };

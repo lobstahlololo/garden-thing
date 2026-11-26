@@ -149,8 +149,13 @@
   };
 
   // Trigger a re-render once fetchWildlife data has populated state.
+  // Bounded: the old interval polled forever at 4 Hz whenever the weather
+  // request failed, since state.weather stayed null.
+  let attempts = 0;
   const checkReady = setInterval(function () {
-    if (window.state && window.state.weather && window.state.wildlife !== undefined) {
+    attempts += 1;
+    var settled = window.state && (window.state.weather || window.state.wildlifeErr);
+    if (settled || attempts > 24) {
       clearInterval(checkReady);
       window.render();
     }
